@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `Profile.from_peet()` uses Chrome's four GREASE ECH payload sizes even
+  with older ABI 1 engines. Existing native profiles keep their configured sizes.
+
+- Import structured tls.peet.ws outer ECH and trust anchor lists alongside
+  legacy hex payloads. Trust anchors still require `allow_opaque=True`.
+
 ## 0.3.2 — 2026-10-09
 
 - Use the engine with x/net v0.60.0 HTTP/2 security fixes and Go 1.27.2. H2

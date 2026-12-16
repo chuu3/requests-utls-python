@@ -135,7 +135,7 @@ class Profile:
 
     @classmethod
     def from_peet(cls, capture, *, allow_opaque=False, library_path=None) -> Profile:
-        """Import one tls.peet.ws capture via the independently installed engine."""
+        """Import a Peet capture with Chrome's four GREASE ECH payload sizes."""
         from ._native import get_native, result_error
 
         if isinstance(capture, (str, Path)):
@@ -147,8 +147,25 @@ class Profile:
         native = get_native(library_path)
         code, _, payload = native.call("ruts_profile_import", data, len(data), int(allow_opaque))
         if code:
-            raise result_error(code, payload)
-        return cls(json.loads(payload))
+            error = result_error(code, payload)
+            if not isinstance(error, InvalidRequestError) or "json: unknown field" not in str(error):
+                raise error
+            # Older ABI 1 engines only understand raw ECH and trust anchor data.
+            from ._peet import legacy_capture
+
+            legacy = legacy_capture(data, allow_opaque)
+            if legacy is None:
+                raise error
+            code, _, payload = native.call("ruts_profile_import", legacy, len(legacy), int(allow_opaque))
+            if code:
+                raise result_error(code, payload)
+        profile = json.loads(payload)
+        # Older ABI 1 engines pin the sampled size even for legacy hex captures.
+        # uTLS selects a candidate per handshake and adds the 16-byte tag.
+        for ext in profile.get("tls", {}).get("extensions", []):
+            if ext["type"] == "grease_ech":
+                ext["payload_lengths"] = [128, 160, 192, 224]
+        return cls(profile)
 
     def to_dict(self) -> dict:
         return json.loads(self._json)
