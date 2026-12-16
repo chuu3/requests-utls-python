@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.3 — 2026-12-16
+
+- `Profile.from_peet()` uses Chrome's four GREASE ECH payload sizes even
+  with older ABI 1 engines. Existing native profiles keep their configured sizes.
+
+- Import structured tls.peet.ws outer ECH and trust anchor lists alongside
+  legacy hex payloads. Trust anchors still require `allow_opaque=True`.
+
+- Bundle Go engine v0.3.3 (`9d47c053d0bf5ec05ecdf9c04811338379f6049a`)
+  built with Go 1.27.5, x/net v0.65.0 and updated compression dependencies.
+  Native ABI remains 1.
+
 ## 0.3.2 — 2026-10-09
 
 - Use the engine with x/net v0.60.0 HTTP/2 security fixes and Go 1.27.2. H2

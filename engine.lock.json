@@ -1,6 +1,6 @@
 {
   "repository": "chuu3/requests-utls",
-  "commit": "c2505382021bfcd62bc1685080610d28bd87bde3",
-  "go_version": "1.27.2",
+  "commit": "9d47c053d0bf5ec05ecdf9c04811338379f6049a",
+  "go_version": "1.27.5",
   "abi_version": 1
 }
